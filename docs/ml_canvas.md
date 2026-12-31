@@ -54,6 +54,8 @@ Em uma operadora real, esses valores seriam medidos em uma campanha piloto. Com 
 
 `retorno = mensalidades de quem cancelaria × meses preservados × chance de sucesso − contatos × custo`
 
+O corte do modelo é o que dá o maior retorno nessa conta: 0,28.
+
 ## 6. Métricas
 
 Detalhamento em [`docs/metricas.md`](metricas.md).
@@ -66,7 +68,7 @@ Detalhamento em [`docs/metricas.md`](metricas.md).
 | Negócio | Recall de churners | Cada churner não detectado é uma chance perdida de retenção |
 | Negócio | Taxa de churn e ticket médio | Traduz o score em impacto financeiro aproximado |
 
-A acurácia sozinha **não** será usada para escolher o modelo: um classificador que sempre prevê "não cancela" já acerta cerca de 73,5%.
+A acurácia sozinha **não** foi usada para escolher o modelo: um classificador que sempre prevê "não cancela" já acerta cerca de 73,5%.
 
 ## 7. Baseline
 
@@ -79,11 +81,12 @@ Resultados no conjunto de teste (20% estratificado) estão em `models/baseline_m
 - O modelo aponta associação, não causa
 - Variáveis como `gender` e `SeniorCitizen` devem ser monitoradas para viés
 - Falso positivo gera custo de oferta; falso negativo gera perda do cliente
-- A API futura deve receber as mesmas colunas usadas no treino
+- A API recebe as mesmas colunas usadas no treino e recusa dados que se contradizem
+- Os erros por idade e gênero estão no [Model Card](model_card.md)
 
 ## 9. Critério de sucesso da Fase 1
 
 1. Baseline documentado e reproduzível
-2. Comparação posterior com árvore/ensemble e MLP
+2. Comparação com árvore/ensemble e MLP
 3. Modelo campeão servido em FastAPI (`/health` e `/predict`)
 4. Testes mínimos com pytest e Model Card

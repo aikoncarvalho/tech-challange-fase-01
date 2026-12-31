@@ -39,10 +39,10 @@ A AUC-ROC mede se o modelo atribui scores maiores aos clientes que de fato cance
 
 ## Limiar de decisão
 
-O baseline usa limiar **0,5** com `class_weight="balanced"`. Na Etapa 2 o grupo pode revisar o limiar com base em precision/recall, sem mudar a métrica principal de comparação (AUC-ROC).
+O baseline usa limiar **0,5** com `class_weight="balanced"`. O modelo campeão não usa pesos, e o limiar dele é **0,28**: o de maior retorno simulado na validação cruzada, com as hipóteses do grupo. A métrica principal de comparação continua sendo a AUC-ROC.
 
-## O que fica para as próximas etapas
+## Onde estão os resultados
 
-- Repetir as mesmas métricas para Random Forest e MLP
-- Validação cruzada
-- Tabela comparativa e escolha do campeão
+- Comparação dos três modelos, por validação cruzada: `models/comparacao_modelos.csv`
+- Limiar e resultado final no teste: `models/model_metadata.json`
+- Leitura dos resultados: [`notebooks/02_modelagem.ipynb`](../notebooks/02_modelagem.ipynb)

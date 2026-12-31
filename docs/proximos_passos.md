@@ -1,6 +1,6 @@
 # Próximos passos do grupo
 
-A estrutura do repositório, os dados, o ML Canvas, a EDA e o baseline de Regressão Logística já estão no projeto.
+As etapas de análise, modelagem, API e documentação estão prontas. Falta gravar o vídeo, com base no [roteiro](roteiro_video.md).
 
 ## Etapa 2 — Modelagem e avaliação
 
@@ -21,6 +21,6 @@ A estrutura do repositório, os dados, o ML Canvas, a EDA e o baseline de Regres
 ## Etapa 4 — Documentação e vídeo
 
 - [x] Preencher o Model Card (`docs/model_card.md`)
-- [ ] Completar o README com a execução da API
+- [x] Completar o README com a execução da API
 - [ ] Gravar o vídeo STAR (até 5 minutos)
 
