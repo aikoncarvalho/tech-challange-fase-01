@@ -4,12 +4,12 @@ A estrutura do repositório, os dados, o ML Canvas, a EDA e o baseline de Regres
 
 ## Etapa 2 — Modelagem e avaliação
 
-- [ ] Treinar Random Forest (ou outro ensemble) com o mesmo split e seed
-- [ ] Treinar `MLPClassifier`
-- [ ] Aplicar validação cruzada
-- [ ] Montar tabela comparativa (Logística vs Árvore vs MLP)
-- [ ] Escolher o modelo campeão e salvar `.joblib`
-- [ ] Registrar os experimentos (planilha, JSON ou log)
+- [x] Treinar Random Forest (ou outro ensemble) com o mesmo split e seed
+- [x] Treinar `MLPClassifier`
+- [x] Aplicar validação cruzada
+- [x] Montar tabela comparativa (Logística vs Árvore vs MLP)
+- [x] Escolher o modelo campeão e salvar `.joblib`
+- [x] Registrar os experimentos (planilha, JSON ou log)
 
 ## Etapa 3 — Engenharia e API
 
