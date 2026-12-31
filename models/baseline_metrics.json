@@ -1,0 +1,21 @@
+{
+  "accuracy": 0.7381,
+  "precision": 0.5043,
+  "recall": 0.7834,
+  "f1": 0.6136,
+  "roc_auc": 0.8416,
+  "pr_auc": 0.6327,
+  "confusion_matrix": {
+    "tn": 747,
+    "fp": 288,
+    "fn": 81,
+    "tp": 293
+  },
+  "model": "LogisticRegression",
+  "class_weight": "balanced",
+  "random_state": 42,
+  "test_size": 0.2,
+  "n_train": 5634,
+  "n_test": 1409,
+  "threshold": 0.5
+}
