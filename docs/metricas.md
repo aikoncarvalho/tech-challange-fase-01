@@ -26,16 +26,16 @@ A AUC-ROC mede se o modelo atribui scores maiores aos clientes que de fato cance
 
 ## Métricas de negócio
 
-1. **Recall de churners**  
-   Meta operacional inicial: identificar a maior parte dos cancelamentos reais, mesmo com mais falsos positivos. Uma campanha de retenção costuma ser mais barata do que perder o cliente.
+1. **Captura nos 20% (principal)**  
+   De todos os cancelamentos, quantos estão entre os 20% de clientes com maior risco. Esses clientes entram na fila de retenção. Uma lista aleatória capturaria cerca de 20%, então o modelo precisa superar isso com folga. Contatar 20% da base é uma hipótese do grupo sobre a capacidade da equipe.
 
-2. **Clientes em risco por faixa de score**  
-   Exemplo de uso: top 20% de maior probabilidade entram na fila de retenção.
+2. **Recall de churners**  
+   Meta operacional inicial: identificar a maior parte dos cancelamentos reais, mesmo com mais falsos positivos. Uma campanha de retenção costuma ser mais barata do que perder o cliente.
 
 3. **Impacto financeiro aproximado**  
    `clientes_salvos ≈ TP × taxa_sucesso_retencao`  
    `receita_preservada ≈ clientes_salvos × MonthlyCharges × meses_restantes`  
-   Os valores exatos de custo de oferta e LTV não estão no dataset; o cálculo fica como estimativa para a diretoria.
+   O custo dos contatos entra como desconto nessa conta. Os valores exatos de custo de oferta e LTV não estão no dataset; o cálculo usa as hipóteses do grupo, descritas no [ML Canvas](ml_canvas.md), e fica como estimativa para a diretoria.
 
 ## Limiar de decisão
 
