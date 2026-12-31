@@ -35,6 +35,7 @@ from src.business import (
 from src.config import (
     COMPARISON_PATH,
     CV_FOLDS,
+    GROUP_ERRORS_PATH,
     METADATA_PATH,
     MODEL_PATH,
     RANDOM_STATE,
@@ -42,7 +43,7 @@ from src.config import (
     TEST_SIZE,
 )
 from src.data import clean_data, load_raw_data, split_features_target
-from src.evaluate import churn_capture_rate, cross_validate_model
+from src.evaluate import churn_capture_rate, cross_validate_model, group_errors
 from src.explain import average_contributions
 from src.preprocess import build_preprocessor
 
@@ -149,6 +150,18 @@ def evaluate_on_test(probabilities, y_test, monthly_charges, threshold: float) -
     }
 
 
+def errors_by_age_and_gender(
+    X: pd.DataFrame, y: pd.Series, probabilities, threshold: float
+) -> pd.DataFrame:
+    """Erros por idade e gênero, para o Model Card."""
+    age = X["SeniorCitizen"].map({0: "Não idosos", 1: "Idosos"})
+    gender = X["gender"].map({"Female": "Mulheres", "Male": "Homens"})
+    return pd.concat(
+        [group_errors(y, probabilities, threshold, groups) for groups in (age, gender)],
+        ignore_index=True,
+    )
+
+
 def main() -> None:
     """Escolhe modelo e corte só com o treino, avalia no teste e grava tudo."""
     X_train, X_test, y_train, y_test = split_data()
@@ -164,11 +177,9 @@ def main() -> None:
     threshold = best_threshold(curve)
 
     pipeline.fit(X_train, y_train)
+    test_probabilities = pipeline.predict_proba(X_test)[:, 1]
     test_metrics = evaluate_on_test(
-        pipeline.predict_proba(X_test)[:, 1],
-        y_test,
-        X_test["MonthlyCharges"],
-        threshold,
+        test_probabilities, y_test, X_test["MonthlyCharges"], threshold
     )
     print(f"Corte de maior retorno na validação: {threshold:.2f}")
     print(json.dumps(test_metrics, indent=2))
@@ -177,6 +188,9 @@ def main() -> None:
     joblib.dump(pipeline, MODEL_PATH)
     results.to_csv(COMPARISON_PATH, index=False, lineterminator="\n")
     curve.round(2).to_csv(RETURN_CURVE_PATH, index=False, lineterminator="\n")
+    errors_by_age_and_gender(X_test, y_test, test_probabilities, threshold).to_csv(
+        GROUP_ERRORS_PATH, index=False, lineterminator="\n"
+    )
     metadata = {
         "modelo": champion,
         "corte": threshold,

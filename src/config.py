@@ -22,6 +22,7 @@ MODEL_PATH = PROJECT_ROOT / "models" / "churn_model.joblib"
 COMPARISON_PATH = PROJECT_ROOT / "models" / "comparacao_modelos.csv"
 METADATA_PATH = PROJECT_ROOT / "models" / "model_metadata.json"
 RETURN_CURVE_PATH = PROJECT_ROOT / "models" / "curva_retorno.csv"
+GROUP_ERRORS_PATH = PROJECT_ROOT / "models" / "erros_por_grupo.csv"
 FIGURES_DIR = PROJECT_ROOT / "notebooks" / "figures"
 
 DATA_URL = (

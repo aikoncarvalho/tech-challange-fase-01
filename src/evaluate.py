@@ -45,6 +45,44 @@ SCORING = {
 }
 
 
+def group_errors(y_true, probabilities, threshold: float, groups) -> pd.DataFrame:
+    """Compara os erros do modelo entre grupos de clientes.
+
+    Parameters
+    ----------
+    y_true, probabilities : array-like
+        Alvo real e risco previsto.
+    threshold : float
+        Corte a partir do qual o cliente é contatado.
+    groups : array-like
+        Grupo de cada cliente, na mesma ordem.
+    """
+    data = pd.DataFrame(
+        {
+            "grupo": np.asarray(groups),
+            "real": np.asarray(y_true),
+            "risco": np.asarray(probabilities),
+        }
+    )
+    data["contatado"] = data["risco"] >= threshold
+
+    rows = []
+    for name, group in data.groupby("grupo"):
+        churned = group["real"] == 1
+        rows.append(
+            {
+                "Grupo": name,
+                "Clientes": len(group),
+                "Churn real": churned.mean(),
+                "Risco médio previsto": group["risco"].mean(),
+                "Recall": group.loc[churned, "contatado"].mean(),
+                "Falsos positivos": group.loc[~churned, "contatado"].mean(),
+                "Precisão": group.loc[group["contatado"], "real"].mean(),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def cross_validate_model(model, X: pd.DataFrame, y: pd.Series) -> pd.DataFrame:
     """Avalia um modelo e devolve média e desvio de cada métrica."""
     cv = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=RANDOM_STATE)

@@ -20,7 +20,7 @@ A estrutura do repositório, os dados, o ML Canvas, a EDA e o baseline de Regres
 
 ## Etapa 4 — Documentação e vídeo
 
-- [ ] Preencher o Model Card (`docs/model_card.md`)
+- [x] Preencher o Model Card (`docs/model_card.md`)
 - [ ] Completar o README com a execução da API
 - [ ] Gravar o vídeo STAR (até 5 minutos)
 
