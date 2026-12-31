@@ -1,19 +1,48 @@
-"""Compara os três modelos exigidos, escolhe o campeão e salva o resultado.
+"""Compara os três modelos exigidos, escolhe o campeão e o corte, e salva tudo.
 
 Uso:  python -m src.train
 """
+
+import json
+from dataclasses import asdict
 
 import joblib
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+    average_precision_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
+from sklearn.model_selection import (
+    StratifiedKFold,
+    cross_val_predict,
+    train_test_split,
+)
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 
-from src.config import COMPARISON_PATH, MODEL_PATH, RANDOM_STATE, TEST_SIZE
+from src.business import (
+    DEFAULT_ASSUMPTIONS,
+    best_threshold,
+    campaign_return,
+    return_curve,
+)
+from src.config import (
+    COMPARISON_PATH,
+    CV_FOLDS,
+    METADATA_PATH,
+    MODEL_PATH,
+    RANDOM_STATE,
+    RETURN_CURVE_PATH,
+    TEST_SIZE,
+)
 from src.data import clean_data, load_raw_data, split_features_target
-from src.evaluate import cross_validate_model
+from src.evaluate import churn_capture_rate, cross_validate_model
 from src.preprocess import build_preprocessor
 
 
@@ -82,19 +111,82 @@ def choose_champion(results: pd.DataFrame) -> str:
     return results.loc[results["AUC-ROC"] >= minimum, "Modelo"].iloc[0]
 
 
+def validation_probabilities(pipeline: Pipeline, X: pd.DataFrame, y: pd.Series):
+    """Risco de cada cliente previsto por um modelo que não o viu no treino."""
+    cv = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=RANDOM_STATE)
+    return cross_val_predict(pipeline, X, y, cv=cv, method="predict_proba")[:, 1]
+
+
+def evaluate_on_test(probabilities, y_test, monthly_charges, threshold: float) -> dict:
+    """Métricas finais no conjunto de teste, com o corte já escolhido."""
+    contacted = probabilities >= threshold
+    true_neg, false_pos, false_neg, true_pos = (
+        confusion_matrix(y_test, contacted).ravel().tolist()
+    )
+    return {
+        "auc_roc": roc_auc_score(y_test, probabilities),
+        "pr_auc": average_precision_score(y_test, probabilities),
+        "f1": f1_score(y_test, contacted),
+        "recall": recall_score(y_test, contacted),
+        "precisao": precision_score(y_test, contacted),
+        "captura_20": churn_capture_rate(y_test, probabilities),
+        "clientes": len(y_test),
+        "contatos": int(contacted.sum()),
+        "matriz_confusao": {
+            "ficou_sem_alerta": true_neg,
+            "ficou_com_alerta": false_pos,
+            "cancelou_sem_alerta": false_neg,
+            "cancelou_com_alerta": true_pos,
+        },
+        "retorno": campaign_return(y_test, contacted, monthly_charges),
+        "retorno_corte_050": campaign_return(
+            y_test, probabilities >= 0.5, monthly_charges
+        ),
+        "retorno_contatar_todos": campaign_return(
+            y_test, probabilities >= 0, monthly_charges
+        ),
+    }
+
+
 def main() -> None:
-    """Compara os modelos só com o treino e grava a tabela e o campeão."""
-    X_train, _, y_train, _ = split_data()
+    """Escolhe modelo e corte só com o treino, avalia no teste e grava tudo."""
+    X_train, X_test, y_train, y_test = split_data()
 
     results = compare_models(X_train, y_train)
     champion = choose_champion(results)
     print(results.round(3).to_string(index=False))
     print(f"\nCampeão: {champion}")
 
-    pipeline = build_pipeline(get_models()[champion]).fit(X_train, y_train)
+    pipeline = build_pipeline(get_models()[champion])
+    validation = validation_probabilities(pipeline, X_train, y_train)
+    curve = return_curve(y_train, validation, X_train["MonthlyCharges"])
+    threshold = best_threshold(curve)
+
+    pipeline.fit(X_train, y_train)
+    test_metrics = evaluate_on_test(
+        pipeline.predict_proba(X_test)[:, 1],
+        y_test,
+        X_test["MonthlyCharges"],
+        threshold,
+    )
+    print(f"Corte de maior retorno na validação: {threshold:.2f}")
+    print(json.dumps(test_metrics, indent=2))
+
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipeline, MODEL_PATH)
     results.to_csv(COMPARISON_PATH, index=False, lineterminator="\n")
+    curve.round(2).to_csv(RETURN_CURVE_PATH, index=False, lineterminator="\n")
+    metadata = {
+        "modelo": champion,
+        "corte": threshold,
+        "hipoteses": asdict(DEFAULT_ASSUMPTIONS),
+        "teste": test_metrics,
+    }
+    METADATA_PATH.write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     print(f"Modelo salvo em {MODEL_PATH}")
 
 

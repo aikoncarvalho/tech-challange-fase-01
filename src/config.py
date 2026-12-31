@@ -20,6 +20,8 @@ BASELINE_MODEL_PATH = PROJECT_ROOT / "models" / "baseline_logreg.joblib"
 BASELINE_METRICS_PATH = PROJECT_ROOT / "models" / "baseline_metrics.json"
 MODEL_PATH = PROJECT_ROOT / "models" / "churn_model.joblib"
 COMPARISON_PATH = PROJECT_ROOT / "models" / "comparacao_modelos.csv"
+METADATA_PATH = PROJECT_ROOT / "models" / "model_metadata.json"
+RETURN_CURVE_PATH = PROJECT_ROOT / "models" / "curva_retorno.csv"
 FIGURES_DIR = PROJECT_ROOT / "notebooks" / "figures"
 
 DATA_URL = (
