@@ -13,10 +13,10 @@ A estrutura do repositório, os dados, o ML Canvas, a EDA e o baseline de Regres
 
 ## Etapa 3 — Engenharia e API
 
-- [ ] Refatorar pré-processamento e predição do campeão em `src/`
-- [ ] Criar FastAPI com `GET /health` e `POST /predict`
-- [ ] Escrever pelo menos dois testes com pytest
-- [ ] Atualizar `requirements.txt` com FastAPI, Uvicorn, pytest e httpx
+- [x] Refatorar pré-processamento e predição do campeão em `src/`
+- [x] Criar FastAPI com `GET /health` e `POST /predict`
+- [x] Escrever pelo menos dois testes com pytest
+- [x] Atualizar `requirements.txt` com FastAPI, Uvicorn, pytest e httpx
 
 ## Etapa 4 — Documentação e vídeo
 

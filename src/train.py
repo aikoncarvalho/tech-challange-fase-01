@@ -43,6 +43,7 @@ from src.config import (
 )
 from src.data import clean_data, load_raw_data, split_features_target
 from src.evaluate import churn_capture_rate, cross_validate_model
+from src.explain import average_contributions
 from src.preprocess import build_preprocessor
 
 
@@ -181,6 +182,7 @@ def main() -> None:
         "corte": threshold,
         "hipoteses": asdict(DEFAULT_ASSUMPTIONS),
         "teste": test_metrics,
+        "contribuicoes_medias": average_contributions(pipeline, X_train),
     }
     METADATA_PATH.write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",

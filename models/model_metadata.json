@@ -24,5 +24,13 @@
     "retorno": 25406.23999999999,
     "retorno_corte_050": 23547.119999999995,
     "retorno_contatar_todos": -5134.239999999991
+  },
+  "contribuicoes_medias": {
+    "contrato": 0.10844203626479734,
+    "tempo_de_casa": 1.6395199795671464e-17,
+    "internet_e_mensalidade": -0.15053767891382444,
+    "protecao_e_suporte": -0.21900384035305134,
+    "pagamento": -0.16973594394854366,
+    "telefone": -0.27390849455693134
   }
 }
